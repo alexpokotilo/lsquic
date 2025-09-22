@@ -327,6 +327,9 @@ lsquic_engine_init_settings (struct lsquic_engine_settings *settings,
         settings->es_webtransport_server = LSQUIC_DF_WEBTRANSPORT_SERVER;
         settings->es_max_webtransport_server_streams = LSQUIC_DF_MAX_WEBTRANSPORT_SERVER_STREAMS;
 #endif
+#if LSQUIC_WEBSOCKET_SERVER_SUPPORT
+	settings->es_websockets_server = LSQUIC_DF_WEBSOCKET_SERVER;
+#endif
     }
     else
     {
@@ -519,6 +522,19 @@ lsquic_engine_check_settings (const struct lsquic_engine_settings *settings,
             if (err_buf)
                 snprintf(err_buf, err_buf_sz, "server webtransport support enabled, but "
                                               "webtransport sessions count is 0");
+            return -1;
+        }
+    }
+#endif
+
+#if LSQUIC_WEBSOCKET_SERVER_SUPPORT
+    if(settings->es_websockets_server)
+    {
+        if(!(flags & ENG_SERVER))
+        {
+            if (err_buf)
+                snprintf(err_buf, err_buf_sz, "server websocket support enabled, but "
+                                              "ENG_SERVER flag is not set");
             return -1;
         }
     }

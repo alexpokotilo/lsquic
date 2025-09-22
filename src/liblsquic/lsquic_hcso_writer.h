@@ -25,7 +25,10 @@ int
 lsquic_hcso_write_settings (struct hcso_writer *,
                             unsigned, unsigned, unsigned, int
 #if LSQUIC_WEBTRANSPORT_SERVER_SUPPORT
-                            ,int, unsigned
+                            , int, unsigned
+#endif
+#if LSQUIC_WEBSOCKET_SERVER_SUPPORT
+                            , int
 #endif
                             );
 

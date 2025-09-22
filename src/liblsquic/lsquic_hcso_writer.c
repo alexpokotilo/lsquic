@@ -126,6 +126,9 @@ lsquic_hcso_write_settings (struct hcso_writer *writer,
                         , int webtransport_server,
                         unsigned max_webtransport_server_streams
 #endif
+#if LSQUIC_WEBSOCKET_SERVER_SUPPORT
+                        , int websocket_server
+#endif
                         )
 {
     unsigned char *p;
@@ -219,8 +222,19 @@ lsquic_hcso_write_settings (struct hcso_writer *writer,
         bits = vint_val2bits(H3_DATAGRAM_ENABLED_VALUE);
         vint_write(p, H3_DATAGRAM_ENABLED_VALUE, bits, 1 << bits);
         p += 1 << bits;
+    }
+#endif
 
-        /* Write out SETTINGS_ENABLE_CONNECT_PROTOCOL */
+    if(0
+#if LSQUIC_WEBTRANSPORT_SERVER_SUPPORT
+       || (is_server && webtransport_server && max_webtransport_server_streams)
+#endif
+#if LSQUIC_WEBSOCKET_SERVER_SUPPORT
+       || websocket_server
+#endif
+      )
+    {
+        /* Write out SETTINGS_ENABLE_CONNECT_PROTOCOL if webtransport or websocket enabled */
 #define SETTINGS_ENABLE_CONNECT_PROTOCOL (0x8)
 #define SETTINGS_ENABLE_CONNECT_PROTOCOL_VALUE (1)
         bits = hcso_setting_type2bits(writer, SETTINGS_ENABLE_CONNECT_PROTOCOL);
@@ -228,9 +242,8 @@ lsquic_hcso_write_settings (struct hcso_writer *writer,
         p += 1 << bits;
         bits = vint_val2bits(SETTINGS_ENABLE_CONNECT_PROTOCOL_VALUE);
         vint_write(p, SETTINGS_ENABLE_CONNECT_PROTOCOL_VALUE, bits, 1 << bits);
-        p += 1 << bits;
+        p += 1 << bits;	    
     }
-#endif
 
 #ifdef NDEBUG
     buf[1] = p - buf - 2;

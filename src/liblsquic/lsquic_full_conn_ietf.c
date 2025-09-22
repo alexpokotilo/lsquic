@@ -3773,6 +3773,10 @@ init_http (struct ietf_full_conn *conn)
                 conn->ifc_settings->es_webtransport_server,
                 conn->ifc_settings->es_max_webtransport_server_streams
 #endif
+#if LSQUIC_WEBSOCKET_SERVER_SUPPORT
+		,
+		conn->ifc_settings->es_websockets_server
+#endif
                 ))
     {
         ABORT_WARN("cannot write SETTINGS");

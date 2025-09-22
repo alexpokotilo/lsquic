@@ -473,6 +473,12 @@ typedef struct ssl_ctx_st * (*lsquic_lookup_cert_f)(
 /** Default allowed server webtransport streams count */
 #define LSQUIC_DF_MAX_WEBTRANSPORT_SERVER_STREAMS 10
 #endif
+
+#if LSQUIC_WEBSOCKET_SERVER_SUPPORT
+/** Turn off websocket extension for server by default */
+#define LSQUIC_DF_WEBSOCKET_SERVER 0
+#endif
+
 struct lsquic_engine_settings {
     /**
      * This is a bit mask wherein each bit corresponds to a value in
@@ -1153,7 +1159,16 @@ struct lsquic_engine_settings {
      * Default value is @ref LSQUIC_DF_MAX_WEBTRANSPORT_SERVER_STREAMS.
      */
     unsigned        es_max_webtransport_server_streams;
-#endif    
+#endif
+
+#if LSQUIC_WEBSOCKET_SERVER_SUPPORT
+    /**
+     * Enable websocket extension for http3 server.  Allowed values are 0 and 1.
+     *
+     * Default value is @ref LSQUIC_DF_WEBSOCKET_SERVER
+     */
+    int             es_websockets_server;
+#endif
 };
 
 /* Initialize `settings' to default values */
